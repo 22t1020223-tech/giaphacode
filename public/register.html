@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký - Gia Phả Đại Việt</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+</head>
+<body>
+    <header class="banner">
+        <img src="/public/images/cuu-am-chan-kinh.png" alt="Banner Gia Phả Đại Việt">
+    </header>
+
+    <main class="login-container">
+        <form action="/register" method="POST">
+            <h2>Đăng ký</h2>
+            
+            <div class="input-group">
+                <label for="username">Tên đăng nhập</label>
+                <div class="input-with-icon">
+                    <input type="text" id="username" name="username" required>
+                    <i class="fas fa-user"></i>
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label for="password">Mật khẩu</label>
+                <div class="input-with-icon">
+                    <input type="password" id="password" name="password" required>
+                    <i class="fas fa-lock"></i>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="confirmPassword">Xác nhận mật khẩu</label>
+                <div class="input-with-icon">
+                    <input type="password" id="confirmPassword" name="confirmPassword" required>
+                    <i class="fas fa-lock"></i>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="email">Email</label>
+                <div class="input-with-icon">
+                    <input type="email" id="email" name="email" required>
+                    <i class="fas fa-envelope"></i>
+                </div>
+            </div>
+            
+            <button type="submit" class="login-button">Đăng ký</button>
+            
+            <div class="links">
+                <a href="/">Bạn đã có tài khoản? Đăng nhập ngay</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>

@@ -1,0 +1,151 @@
+/* --- CSS cho style.css --- */
+
+/* --- Cài đặt chung & Nền --- */
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+}
+
+/* --- Banner Header --- */
+.banner {
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.banner img {
+    width: 100%;
+    height: 100vh;
+    object-fit: cover;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+}
+
+/* --- Container Form Đăng Nhập --- */
+.login-container {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+/* --- Form Đăng Nhập (Hiệu ứng kính mờ) --- */
+form {
+    max-width: 420px;
+    width: 100%;
+    padding: 30px;
+    
+    /* Hiệu ứng "Kính mờ" */
+    background-color: rgba(255, 255, 255, 0.3); /* Màu trắng mờ */
+    -webkit-backdrop-filter: blur(10px); /* Cho Safari */
+    backdrop-filter: blur(10px); /* Làm mờ nền phía sau */
+    
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+}
+
+form h2 {
+    text-align: center;
+    color: #6a1a1a; /* Màu đỏ sậm/nâu */
+    margin-top: 0;
+    margin-bottom: 25px;
+}
+
+/* --- Nhóm Input (Label + Input) --- */
+.input-group {
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.input-group label {
+    margin-bottom: 8px;
+    color: #5c1a1a; /* Màu nâu đỏ cho label */
+    font-weight: bold;
+}
+
+/* --- Input với Icon --- */
+.input-with-icon {
+    position: relative; /* Cần thiết để định vị icon */
+}
+
+.input-with-icon input {
+    width: 100%;
+    padding: 12px 40px 12px 15px; /* Quan trọng: padding-right để chừa chỗ cho icon */
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    box-sizing: border-box; /* Đảm bảo padding không làm vỡ layout */
+    font-size: 16px;
+}
+
+.input-with-icon i {
+    position: absolute; /* Định vị icon tuyệt đối */
+    right: 15px; /* Cách lề phải 15px */
+    top: 50%; /* Đặt icon ở giữa theo chiều dọc */
+    transform: translateY(-50%);
+    color: #aaa; /* Màu xám nhạt cho icon */
+}
+
+/* --- Nút Đăng Nhập --- */
+.login-button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background-color: #a92323; /* Màu đỏ sậm cho nút */
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.login-button:hover {
+    background-color: #8c1c1c; /* Màu sậm hơn khi hover */
+}
+
+/* --- Các liên kết bên dưới --- */
+.links {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.links a {
+    color: #6a1a1a; /* Màu đỏ sậm/nâu */
+    text-decoration: none;
+}
+
+.links a:hover {
+    text-decoration: underline;
+}
+
+.links span {
+    color: #aaa; /* Màu xám cho dấu | */
+    margin: 0 10px;
+}
+
+/* --- Thông báo lỗi (lấy từ HTML của bạn) --- */
+#error-message {
+    color: red;
+    margin-bottom: 15px;
+    text-align: center;
+    font-weight: bold;
+}

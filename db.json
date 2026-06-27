@@ -1,0 +1,22 @@
+{
+  "members": [
+    {
+      "id": "07747fe2-114f-4261-8a5a-e0872a2315d9",
+      "hoTen": "a",
+      "ngaySinh": "12/2/2000",
+      "noiSinh": "hủ",
+      "gioiTinh": "Nam",
+      "diaChi": "",
+      "daMat": false
+    },
+    {
+      "id": "3431da3c-5b55-4b76-a488-b4ed5ddbd00f",
+      "hoTen": "123",
+      "ngaySinh": "//",
+      "noiSinh": "",
+      "gioiTinh": "Nam",
+      "diaChi": "",
+      "daMat": false
+    }
+  ]
+}

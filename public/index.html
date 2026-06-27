@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập - Gia Phả Đại Việt</title>
+    <!-- Đảm bảo đường dẫn CSS đúng -->
+    <link rel="stylesheet" href="style.css"> 
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+</head>
+<body>
+    <header class="banner">
+        <!-- Đảm bảo đường dẫn ảnh đúng -->
+        <img src="/images/images.jpg" alt="Banner Gia Phả Đại Việt">
+        
+        <main class="login-container">
+            <!-- 
+              Đảm bảo form có method="POST" và action="/login"
+              trùng khớp với app.post('/login', ...) trong server.js
+            -->
+            <form action="/login" method="POST">
+            <h2>Đăng nhập</h2>
+            
+            <!-- Thêm thông báo lỗi (sẽ hiển thị bằng JavaScript) -->
+            <div id="error-message" style="display: none; color: red; margin-bottom: 10px;">
+                Tên đăng nhập hoặc mật khẩu không đúng!
+            </div>
+            
+            <div class="input-group">
+                <label for="username">Tên đăng nhập</label>
+                <div class="input-with-icon">
+                    <input type="text" id="username" name="username" required>
+                    <i class="fas fa-user"></i>
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label for="password">Mật khẩu</label>
+                <div class="input-with-icon">
+                    <input type="password" id="password" name="password" required>
+                    <i class="fas fa-lock"></i>
+                </div>
+            </div>
+            
+            <button type="submit" class="login-button">Đăng nhập</button>
+            
+            <div class="links">
+                <a href="#">Quên mật khẩu?</a>
+                <span>|</span>
+               <a href="/register">Đăng ký ngay</a>
+            </div>
+        </form>
+        </main>
+    </header>
+
+    <!-- Script nhỏ để hiển thị lỗi khi redirect -->
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has('error')) {
+            document.getElementById('error-message').style.display = 'block';
+        }
+    </script>
+</body>
+</html>

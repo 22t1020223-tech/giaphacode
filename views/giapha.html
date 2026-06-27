@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gia Phả Dòng Họ - Hoàn Chỉnh</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"/>
+    
+    <style>
+        /* --- Cài đặt chung --- */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #fdfaf5; margin: 0; padding: 0; }
+        .container { display: flex; flex-direction: column; align-items: center; padding-bottom: 50px; }
+        header.banner { width: 100%; text-align: center; padding: 0; margin: 0; position: relative; overflow: hidden; }
+        header.banner img { width: 100%; height: auto; display: block; object-fit: cover; }
+        h2 { color: #8e44ad; margin: 0; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* --- Khu vực Cây Gia Phả --- */
+        .tree-container-wrapper { width: 100%; overflow-x: auto; padding: 50px 0; margin-top: 20px; }
+        .tree { display: flex; justify-content: center; min-width: max-content; }
+        .tree ul { padding-top: 40px; position: relative; display: flex; justify-content: center; }
+        .tree li { float: left; text-align: center; list-style-type: none; position: relative; padding: 0 10px; }
+
+        /* --- Đường nối (Connectors) --- */
+        .tree ul::before {
+            content: ''; position: absolute; top: 0; left: 50%; border-top: 2px solid #ccc;
+            width: calc(100% - 20px); transform: translateX(-50%);
+        }
+        .tree li::before, .tree li::after {
+            content: ''; position: absolute; top: 0; right: 50%; border-top: 2px solid #ccc;
+            width: 50%; height: 40px;
+        }
+        .tree li::after { right: auto; left: 50%; border-left: 2px solid #ccc; }
+        .tree li:only-child::after, .tree li:only-child::before { display: none; }
+        .tree li:only-child { padding-top: 0; }
+        .tree li:first-child::before, .tree li:last-child::after { border: 0 none; }
+        .tree li:last-child::before { border-right: 2px solid #ccc; border-radius: 0 5px 0 0; }
+        .tree li:first-child::after { border-radius: 5px 0 0 0; }
+        .tree ul ul::before { content: ''; position: absolute; top: 0; left: 50%; border-left: 2px solid #ccc; width: 0; height: 40px; }
+
+        /* --- Nội dung Node (Family Box) --- */
+        .node-content {
+            display: inline-flex; flex-direction: row; align-items: center; gap: 10px;
+            padding: 10px 15px; border: 1px solid #ddd; border-radius: 12px;
+            background: #fff; box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: relative; margin-bottom: 10px; z-index: 2; transition: transform 0.2s;
+        }
+        .node-content:hover { transform: translateY(-3px); box-shadow: 0 8px 15px rgba(0,0,0,0.15); border-color: #bbb; }
+        
+        /* --- Thẻ Thành Viên --- */
+        .member-card {
+            display: flex; flex-direction: column; align-items: center;
+            width: 120px; position: relative; /* Tăng width nhẹ để chứa tên dài */
+        }
+        .member-img {
+            width: 65px; height: 65px; border-radius: 50%; object-fit: cover;
+            border: 3px solid #eee; margin-bottom: 5px; background-color: #f0f0f0;
+        }
+        .member-img.male { border-color: #3498db; }   /* Xanh dương cho Nam */
+        .member-img.female { border-color: #e91e63; } /* Hồng cho Nữ */
+        
+        .member-name { font-size: 13px; font-weight: bold; color: #333; line-height: 1.3; margin-bottom: 2px; }
+        .member-role { font-size: 11px; color: #666; font-style: italic; }
+        
+        /* Nhãn (Badge) */
+        .badge {
+            font-size: 10px; padding: 2px 6px; border-radius: 10px; color: #fff; margin-top: 3px; display: inline-block;
+            max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .badge-adopted { background-color: #27ae60; } /* Xanh lá: Con nuôi */
+        .badge-secondary { background-color: #f39c12; } /* Cam: Vợ lẽ/Chồng lẽ */
+        .badge-bio { background-color: #34495e; color: #fff; } /* Màu xanh đen cho con ruột */
+        .badge-stepchild { background-color: #e67e22; } /* Cam đậm: Con riêng */
+        .badge-divorced { background-color: #95a5a6; } /* Xám: Đã ly hôn */
+        .badge-mother { background-color: #9b59b6; } /* Tím */
+
+        /* --- Các nút điều khiển --- */
+        .action-btns {
+            position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%);
+            display: flex; gap: 8px; opacity: 0; transition: opacity 0.3s, bottom 0.3s;
+            background: rgba(255,255,255,0.8); padding: 3px 8px; border-radius: 20px;
+        }
+        .node-content:hover .action-btns { opacity: 1; bottom: -22px; }
+        
+        .btn-circle {
+            width: 28px; height: 28px; border-radius: 50%; border: none; color: white;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+            font-size: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.2); transition: transform 0.2s;
+        }
+        .btn-circle:hover { transform: scale(1.15); }
+        .btn-add-partner { background: #e91e63; } /* Nút tim */
+        .btn-add-child { background: #3498db; }   /* Nút con */
+        .btn-edit { background: #9b59b6; }        /* Nút chỉnh sửa */
+        .btn-delete { background: #e74c3c; }      /* Nút xóa */
+        
+        /* Nút chỉnh sửa cho partner */
+        .member-card {
+            position: relative;
+        }
+        .btn-edit-partner {
+            position: absolute; top: -5px; right: -5px;
+            width: 20px; height: 20px; border-radius: 50%; border: none;
+            background: #9b59b6; color: white; font-size: 9px;
+            cursor: pointer; opacity: 0; transition: opacity 0.2s;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 2px 3px rgba(0,0,0,0.2);
+        }
+        .member-card:hover .btn-edit-partner { opacity: 1; }
+
+        /* --- Modal Form --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); display: flex; justify-content: center; align-items: center;
+            z-index: 1000; visibility: hidden; opacity: 0; transition: 0.3s;
+        }
+        .modal-overlay.show { visibility: visible; opacity: 1; }
+        .modal-content { background: white; padding: 25px; border-radius: 12px; width: 380px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .modal-content h3 { margin-top: 0; color: #2c3e50; text-align: center; border-bottom: 1px solid #eee; padding-bottom: 10px;}
+        
+        .modal-form label { font-size: 12px; font-weight: bold; color: #555; display: block; margin-bottom: 3px; margin-top: 10px; }
+        .modal-form input, .modal-form select {
+            width: 100%; padding: 10px; margin-bottom: 5px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 14px;
+        }
+        .form-row { display: flex; gap: 10px; }
+        .modal-btn-group { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+        .btn-save { background: #27ae60; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .btn-close { background: #7f8c8d; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; }
+        .btn-save:hover { background: #219150; }
+        .btn-close:hover { background: #636e72; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header class="banner">
+        <img src="/images/images.jpg" alt="Banner Gia Phả Đại Việt" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+        <h2 style="display: none;">Gia Phả Dòng Họ</h2>
+    </header>
+
+    <div class="tree-container-wrapper">
+        <div id="tree-root" class="tree"></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-partner">
+    <div class="modal-content">
+        <h3 id="partner-modal-title">Thêm Vợ/Chồng</h3>
+        <form id="form-partner" class="modal-form">
+            <label>Họ và tên:</label>
+            <input type="text" id="partner-name" placeholder="Nhập tên..." required>
+            
+            <label>Hình ảnh (Link):</label>
+            <input type="url" id="partner-image" placeholder="https://...">
+            
+            <div class="form-row">
+                <div style="flex: 1;">
+                    <label>Ngày sinh:</label>
+                    <input type="date" id="partner-dob">
+                </div>
+                <div style="flex: 1;">
+                    <label>Vai vế:</label>
+                    <select id="partner-type">
+                    </select>
+                </div>
+            </div>
+            
+            <label>Trạng thái:</label>
+            <select id="partner-status">
+                <option value="married">Đang kết hôn</option>
+                <option value="divorced">Đã ly hôn</option>
+            </select>
+            
+            <input type="hidden" id="partner-host-id">
+            <input type="hidden" id="partner-gender-fixed"> 
+            <div class="modal-btn-group">
+                <button type="button" class="btn-close" onclick="closeModal('modal-partner')">Hủy</button>
+                <button type="submit" class="btn-save">Lưu</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-root">
+    <div class="modal-content">
+        <h3>Tạo Ông Tổ / Bà Tổ</h3>
+        <form id="form-root" class="modal-form">
+            <label>Họ và tên:</label>
+            <input type="text" id="root-name" placeholder="Nhập tên ông tổ/bà tổ..." required>
+            
+            <label>Hình ảnh (Link):</label>
+            <input type="url" id="root-image" placeholder="https://...">
+            
+            <div class="form-row">
+                <div style="flex: 1;">
+                    <label>Giới tính:</label>
+                    <select id="root-gender" required>
+                        <option value="male">Nam</option>
+                        <option value="female">Nữ</option>
+                    </select>
+                </div>
+                <div style="flex: 1;">
+                    <label>Ngày sinh:</label>
+                    <input type="date" id="root-dob">
+                </div>
+            </div>
+            
+            <div class="modal-btn-group">
+                <button type="button" class="btn-close" onclick="closeModal('modal-root')">Hủy</button>
+                <button type="submit" class="btn-save">Tạo Gia Phả</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-edit-member">
+    <div class="modal-content">
+        <h3>Chỉnh sửa Thành Viên</h3>
+        <form id="form-edit-member" class="modal-form">
+            <label>Họ và tên:</label>
+            <input type="text" id="edit-member-name" placeholder="Nhập tên..." required>
+            
+            <label>Hình ảnh (Link):</label>
+            <input type="url" id="edit-member-image" placeholder="https://...">
+            
+            <div class="form-row">
+                <div style="flex: 1;">
+                    <label>Giới tính:</label>
+                    <select id="edit-member-gender" required>
+                        <option value="male">Nam</option>
+                        <option value="female">Nữ</option>
+                    </select>
+                </div>
+                <div style="flex: 1;">
+                    <label>Ngày sinh:</label>
+                    <input type="date" id="edit-member-dob">
+                </div>
+            </div>
+            
+            <input type="hidden" id="edit-member-node-id">
+            <div class="modal-btn-group">
+                <button type="button" class="btn-close" onclick="closeModal('modal-edit-member')">Hủy</button>
+                <button type="submit" class="btn-save">Lưu thay đổi</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-edit-partner">
+    <div class="modal-content">
+        <h3>Chỉnh sửa Vợ/Chồng</h3>
+        <form id="form-edit-partner" class="modal-form">
+            <label>Họ và tên:</label>
+            <input type="text" id="edit-partner-name" placeholder="Nhập tên..." required>
+            
+            <label>Hình ảnh (Link):</label>
+            <input type="url" id="edit-partner-image" placeholder="https://...">
+            
+            <div class="form-row">
+                <div style="flex: 1;">
+                    <label>Ngày sinh:</label>
+                    <input type="date" id="edit-partner-dob">
+                </div>
+                <div style="flex: 1;">
+                    <label>Vai vế:</label>
+                    <select id="edit-partner-type">
+                    </select>
+                </div>
+            </div>
+            
+            <label>Trạng thái:</label>
+            <select id="edit-partner-status">
+                <option value="married">Đang kết hôn</option>
+                <option value="divorced">Đã ly hôn</option>
+            </select>
+            
+            <input type="hidden" id="edit-partner-host-id">
+            <input type="hidden" id="edit-partner-id">
+            <div class="modal-btn-group">
+                <button type="button" class="btn-close" onclick="closeModal('modal-edit-partner')">Hủy</button>
+                <button type="submit" class="btn-save">Lưu thay đổi</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modal-child">
+    <div class="modal-content">
+        <h3>Thêm Thành Viên (Con)</h3>
+        <form id="form-child" class="modal-form">
+            <label>Họ và tên con:</label>
+            <input type="text" id="child-name" placeholder="Nhập tên con..." required>
+            
+            <label>Hình ảnh (Link):</label>
+            <input type="url" id="child-image" placeholder="https://...">
+            
+            <div class="form-row">
+                <div style="flex: 1;">
+                    <label>Giới tính:</label>
+                    <select id="child-gender" required>
+                        <option value="male">Nam</option>
+                        <option value="female">Nữ</option>
+                    </select>
+                </div>
+                <div style="flex: 1;">
+                    <label>Ngày sinh:</label>
+                    <input type="date" id="child-dob">
+                </div>
+            </div>
+            
+            <label>Loại quan hệ:</label>
+            <div class="form-row">
+                <select id="child-relation" onchange="toggleParentSelect()">
+                    <option value="ruot">Con Ruột</option>
+                    <option value="rieng">Con Riêng</option>
+                    <option value="nuoi">Con Nuôi</option>
+                </select>
+            </div>
+
+            <div id="father-select-container">
+                <label id="father-select-label">Con của Ông:</label>
+                <select id="child-father-id" onchange="updateMotherSelect()">
+                </select>
+            </div>
+
+            <div id="parent-select-container">
+                <label id="parent-select-label">Con của Bà:</label>
+                <select id="child-parent-id">
+                </select>
+            </div>
+
+            <input type="hidden" id="child-host-id">
+            <div class="modal-btn-group">
+                <button type="button" class="btn-close" onclick="closeModal('modal-child')">Hủy</button>
+                <button type="submit" class="btn-save">Thêm Con</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const STORAGE_KEY = 'familyTreeData_v6_final'; // Đổi key mới để đảm bảo data sạch
+    const treeRoot = document.getElementById('tree-root');
+
+    // Dữ liệu mẫu
+    const demoData = [
+        {
+            id: 'root',
+            mainMember: { name: 'Nguyễn Văn A', gender: 'male', image: '', dob: '1950-01-01' },
+            partners: [
+                { id: 'p1', name: 'Trần Thị B', type: 'chinh', gender: 'female', image: '' }, 
+                { id: 'p2', name: 'Lê Thị C', type: 'le', gender: 'female', image: '' }
+            ],
+            children: [
+                { 
+                    id: 'c1', 
+                    mainMember: { name: 'Nguyễn Văn Con', gender: 'male', image: '' },
+                    relation: 'ruot',
+                    parentId: 'p1', // Con bà cả
+                    partners: [],
+                    children: []
+                },
+                { 
+                    id: 'c2', 
+                    mainMember: { name: 'Nguyễn Nuôi', gender: 'male', image: '' },
+                    relation: 'nuoi',
+                    parentId: 'p2', // Con nuôi bà hai
+                    partners: [],
+                    children: []
+                }
+            ]
+        }
+    ];
+
+    // --- QUẢN LÝ DỮ LIỆU ---
+    function getData() {
+        const data = localStorage.getItem(STORAGE_KEY);
+        return data ? JSON.parse(data) : demoData;
+    }
+    function saveData(data) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        renderTree();
+    }
+
+    // --- VẼ CÂY (RENDER) ---
+    function renderTree() {
+        const data = getData();
+        treeRoot.innerHTML = '';
+        if (data.length === 0) {
+            treeRoot.innerHTML = `<button onclick="openRootModal()" style="padding:15px; margin-top:50px; cursor:pointer; background:#3498db; color:white; border:none; border-radius:5px; font-size:16px;">+ Bắt đầu tạo Gia Phả (Thêm Tổ Tiên)</button>`;
+            return;
+        }
+        const ul = document.createElement('ul');
+        data.forEach(node => {
+            // Data cũ có thể thiếu mainMember object, chuẩn hóa nếu cần
+            if(!node.mainMember) node.mainMember = { name: node.name, gender: node.gender, image: node.image };
+            ul.appendChild(createNodeHTML(node));
+        });
+        treeRoot.appendChild(ul);
+    }
+
+    // Hàm bao ngoài cho Root
+    function createNodeHTML(node) {
+        // Root không có cha mẹ
+        return createNodeHTML_Recursive(node, null, null); 
+    }
+    
+    // Hàm đệ quy vẽ Node
+    // parentsList: danh sách vợ/chồng của nút cha
+    // hostMainMember: thông tin người tạo ra nhánh con (thường là cha/mẹ ruột/nuôi)
+    function createNodeHTML_Recursive(node, parentsList, hostMainMember) {
+        const li = document.createElement('li');
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'node-content';
+
+        const isMale = node.mainMember.gender === 'male';
+        
+        // --- XỬ LÝ BADGE QUAN HỆ (ĐÃ CHỈNH SỬA) ---
+        let badgeHtml = '';
+        
+        // Logic tìm tên cha/mẹ trong danh sách vợ/chồng của host
+        let parentName = '';
+        let parentGender = '';
+        let parentObj = null;
+        if (node.parentId && parentsList && parentsList.length > 0) {
+            parentObj = parentsList.find(p => p.id === node.parentId);
+            if (parentObj) {
+                parentName = parentObj.name;
+                parentGender = parentObj.gender || 'female';
+            }
+        }
+        
+        if (node.relation === 'nuoi') {
+            // --- TRƯỜNG HỢP CON NUÔI ---
+            const hostName = hostMainMember ? hostMainMember.name : '';
+            const hostGender = hostMainMember ? hostMainMember.gender : '';
+
+            // Ưu tiên hiển thị cả ông và bà nếu có đủ thông tin
+            if (hostName && parentName) {
+                // Có đủ cả ông A và bà B -> hiển thị rõ ràng
+                const prefixHost = (hostGender === 'male') ? 'ông' : 'bà';
+                const prefixParent = (parentGender === 'male') ? 'ông' : 'bà';
+                badgeHtml = `
+                    <div class="badge badge-adopted" style="background-color: #27ae60; font-weight: bold;" 
+                         title="Được nhận nuôi bởi ${hostName} và ${parentName}">
+                        Con nuôi của ${prefixHost} ${hostName} và ${prefixParent} ${parentName}
+                    </div>`;
+            } else if (hostName && parentsList && parentsList.length > 0 && !parentName) {
+                // Có host nhưng không chọn parentId cụ thể -> vẫn hiển thị tên host + "và vợ/chồng"
+                const prefixHost = (hostGender === 'male') ? 'ông' : 'bà';
+                const partnerText = parentsList.length > 0 ? ' và ' + (hostGender === 'male' ? 'vợ' : 'chồng') : '';
+                badgeHtml = `
+                    <div class="badge badge-adopted" style="background-color: #27ae60; font-weight: bold;" 
+                         title="Được nhận nuôi bởi ${hostName}">
+                        Con nuôi của ${prefixHost} ${hostName}${partnerText}
+                    </div>`;
+            } else if (hostName) {
+                // Chỉ biết người host
+                const prefixHost = (hostGender === 'male') ? 'ông' : 'bà';
+                badgeHtml = `
+                    <div class="badge badge-adopted" style="background-color: #27ae60; font-weight: bold;" 
+                         title="Được nhận nuôi bởi ${hostName}">
+                        Con nuôi của ${prefixHost} ${hostName}
+                    </div>`;
+            } else if (parentName) {
+                // Chỉ biết vợ/chồng nuôi
+                const prefix = (parentGender === 'male') ? 'Con nuôi ông' : 'Con nuôi bà';
+                badgeHtml = `
+                    <div class="badge badge-adopted" style="background-color: #27ae60; font-weight: bold;" 
+                         title="Được nhận nuôi bởi ${parentName}">
+                        ${prefix} ${parentName}
+                    </div>`;
+            } else {
+                // Không chọn ai -> Con nuôi chung
+                badgeHtml = `<div class="badge badge-adopted"><i class="fas fa-child"></i> Con nuôi (Chung)</div>`;
+            }
+        }
+        else if (node.relation === 'rieng') {
+            // --- TRƯỜNG HỢP CON RIÊNG ---
+            // Nếu có parentId (đã chọn cụ thể bà/ông nào), chỉ hiển thị người đó
+            if (parentName && node.parentId) {
+                // Chỉ hiển thị người được chọn cụ thể
+                const prefix = (parentGender === 'male') ? 'Con riêng ông' : 'Con riêng bà';
+                badgeHtml = `
+                    <div class="badge badge-stepchild" style="background-color: #e67e22; font-weight: bold;" 
+                         title="Con riêng của ${parentName}">
+                        ${prefix} ${parentName}
+                    </div>`;
+            } else {
+                // Nếu không có parentId, hiển thị hostName (nếu có)
+                const hostName = hostMainMember ? hostMainMember.name : '';
+                const hostGender = hostMainMember ? hostMainMember.gender : '';
+                
+                if (hostName) {
+                    // Chỉ biết chủ hộ
+                    const prefixHost = (hostGender === 'male') ? 'ông' : 'bà';
+                    badgeHtml = `
+                        <div class="badge badge-stepchild" style="background-color: #e67e22; font-weight: bold;" 
+                             title="Con riêng của ${hostName}">
+                            Con riêng của ${prefixHost} ${hostName}
+                        </div>`;
+                } else {
+                    // Con riêng chung
+                    badgeHtml = `<div class="badge badge-stepchild"><i class="fas fa-user"></i> Con riêng</div>`;
+                }
+            }
+        }
+        else if (node.relation === 'ruot' && parentName) {
+            // --- TRƯỜNG HỢP CON RUỘT ---
+            // Chỉ hiện badge nếu biết rõ mẹ/cha là ai (để phân biệt con bà cả/bà lẽ)
+            const prefix = (parentGender === 'male') ? 'Con ông' : 'Con bà';
+            badgeHtml = `<div class="badge badge-bio" title="Sinh bởi ${parentName}">${prefix} ${parentName}</div>`;
+        }
+        // -------------------------------------------
+
+        // Render thẻ Main Member
+        const isRoot = !parentsList; // Nếu không có parentsList truyền vào thì là Root
+        let roleText = 'Con ruột';
+        if (node.relation === 'nuoi') roleText = 'Con nuôi';
+        else if (node.relation === 'rieng') roleText = 'Con riêng';
+        if (isRoot) roleText = 'Chủ hộ';
+
+        contentDiv.innerHTML += `
+            <div class="member-card">
+                <img src="${node.mainMember.image || 'https://via.placeholder.com/60?text=' + (isMale ? 'Nam' : 'Nữ')}" class="member-img ${node.mainMember.gender}">
+                <div class="member-name">${node.mainMember.name}</div>
+                <div class="member-role">${roleText}</div>
+                ${badgeHtml} 
+            </div>
+        `;
+
+        // Render Vợ/Chồng của thành viên này
+        if (node.partners && node.partners.length > 0) {
+            node.partners.forEach(p => {
+                const pGender = isMale ? 'female' : 'male'; 
+                // Fix lỗi hiển thị giới tính nếu data có sẵn
+                const finalPGender = p.gender || pGender;
+
+                const pRoleClass = p.type === 'le' ? 'badge-secondary' : '';
+                const roleLabel = isMale 
+                    ? (p.type === 'chinh' ? 'Vợ Cả' : 'Vợ Lẽ')
+                    : (p.type === 'chinh' ? 'Chồng Cả' : 'Chồng Thứ');
+                
+                // Kiểm tra trạng thái ly hôn
+                const isDivorced = p.status === 'divorced';
+                const statusBadge = isDivorced ? '<span class="badge badge-divorced">Đã ly hôn</span>' : '';
+
+                contentDiv.innerHTML += `
+                    <div class="member-card">
+                        <button class="btn-edit-partner" title="Chỉnh sửa" onclick="openEditPartnerModal('${node.id}', '${p.id}')"><i class="fas fa-edit"></i></button>
+                        <img src="${p.image || 'https://via.placeholder.com/60?text=' + (isMale ? 'Vợ' : 'Chồng')}" class="member-img ${finalPGender}">
+                        <div class="member-name">${p.name}</div>
+                        <span class="badge ${pRoleClass}">${roleLabel}</span>
+                        ${statusBadge}
+                    </div>
+                `;
+            });
+        }
+
+        // Nút chức năng
+        const partnerTitle = isMale ? 'Thêm Vợ' : 'Thêm Chồng';
+        contentDiv.innerHTML += `
+            <div class="action-btns">
+                <button class="btn-circle btn-edit" title="Chỉnh sửa" onclick="openEditMemberModal('${node.id}')"><i class="fas fa-edit"></i></button>
+                <button class="btn-circle btn-add-partner" title="${partnerTitle}" onclick="openPartnerModal('${node.id}', '${node.mainMember.gender}')"><i class="fas fa-heart"></i></button>
+                <button class="btn-circle btn-add-child" title="Thêm Con" onclick="openChildModal('${node.id}')"><i class="fas fa-baby"></i></button>
+                <button class="btn-circle btn-delete" title="Xóa" onclick="deleteNode('${node.id}')"><i class="fas fa-trash"></i></button>
+            </div>
+        `;
+        li.appendChild(contentDiv);
+
+        // Tiếp tục đệ quy cho thế hệ sau
+        if (node.children && node.children.length > 0) {
+            const ul = document.createElement('ul');
+            node.children.forEach(child => {
+                 // Truyền danh sách vợ/chồng và mainMember của node hiện tại xuống cho con để tìm cha/mẹ
+                 ul.appendChild(createNodeHTML_Recursive(child, node.partners, node.mainMember));
+            });
+            li.appendChild(ul);
+        }
+        return li;
+    }
+
+    // --- LOGIC XỬ LÝ SỰ KIỆN ---
+
+    // Mở modal tạo ông tổ
+    function openRootModal() {
+        document.getElementById('form-root').reset();
+        document.getElementById('modal-root').classList.add('show');
+    }
+
+    // Xử lý form tạo ông tổ
+    document.getElementById('form-root').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('root-name').value;
+        const gender = document.getElementById('root-gender').value;
+        const image = document.getElementById('root-image').value;
+        const dob = document.getElementById('root-dob').value;
+        
+        const root = [{
+            id: 'root',
+            mainMember: { 
+                name: name, 
+                gender: gender,
+                image: image,
+                dob: dob
+            },
+            partners: [], 
+            children: []
+        }];
+        saveData(root);
+        closeModal('modal-root');
+    });
+
+    // 1. Mở Modal Thêm Vợ/Chồng
+    function openPartnerModal(hostId, hostGender) {
+        document.getElementById('partner-host-id').value = hostId;
+        document.getElementById('form-partner').reset();
+        const modalTitle = document.getElementById('partner-modal-title');
+        const typeSelect = document.getElementById('partner-type');
+        const genderFixed = document.getElementById('partner-gender-fixed');
+
+        typeSelect.innerHTML = ''; 
+
+        if (hostGender === 'male') {
+            modalTitle.textContent = "Thêm Vợ (Chính/Lẽ)";
+            typeSelect.innerHTML = `
+                <option value="chinh">Vợ Cả</option>
+                <option value="le">Vợ Lẽ</option>
+            `;
+            genderFixed.value = 'female';
+        } else {
+            modalTitle.textContent = "Thêm Chồng";
+            typeSelect.innerHTML = `
+                <option value="chinh">Chồng Chính</option>
+                <option value="le">Chồng Thứ/Lẽ</option>
+            `;
+            genderFixed.value = 'male';
+        }
+        document.getElementById('modal-partner').classList.add('show');
+    }
+
+    document.getElementById('form-partner').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const hostId = document.getElementById('partner-host-id').value;
+        const name = document.getElementById('partner-name').value;
+        const type = document.getElementById('partner-type').value;
+        const image = document.getElementById('partner-image').value;
+        const gender = document.getElementById('partner-gender-fixed').value;
+        const status = document.getElementById('partner-status').value;
+        
+        const newPartner = {
+            id: 'p_' + Date.now(),
+            name: name,
+            type: type,
+            image: image,
+            gender: gender, // Lưu giới tính vào data
+            status: status || 'married' // Lưu trạng thái: 'married' hoặc 'divorced'
+        };
+
+        const data = getData();
+        const hostNode = findNode(data, hostId);
+        if (hostNode) {
+            if (!hostNode.partners) hostNode.partners = [];
+            if (type === 'chinh') {
+                hostNode.partners.unshift(newPartner);
+            } else {
+                hostNode.partners.push(newPartner);
+            }
+            saveData(data);
+            closeModal('modal-partner');
+        }
+    });
+
+    // Hàm helper: Lấy tất cả các node nam (ông) từ cây
+    function getAllMaleNodes(nodes, result = []) {
+        nodes.forEach(node => {
+            if (node.mainMember && node.mainMember.gender === 'male') {
+                result.push(node);
+            }
+            if (node.children && node.children.length > 0) {
+                getAllMaleNodes(node.children, result);
+            }
+        });
+        return result;
+    }
+
+    // 2. Mở Modal Thêm Con
+    function openChildModal(hostId) {
+        document.getElementById('child-host-id').value = hostId;
+        document.getElementById('form-child').reset();
+        
+        const data = getData();
+        const hostNode = findNode(data, hostId);
+        
+        // Điền dropdown chọn Ông
+        const fatherSelect = document.getElementById('child-father-id');
+        fatherSelect.innerHTML = '<option value="">-- Không rõ --</option>';
+        
+        // Lấy tất cả các ông có thể
+        const allMaleNodes = getAllMaleNodes(data);
+        allMaleNodes.forEach(node => {
+            const selected = node.id === hostId ? 'selected' : '';
+            fatherSelect.innerHTML += `<option value="${node.id}" ${selected}>${node.mainMember.name}</option>`;
+        });
+        
+        // Khởi tạo dropdown Bà dựa trên ông được chọn
+        updateMotherSelect();
+        
+        // Reset trạng thái hiển thị
+        document.getElementById('child-relation').value = 'ruot'; 
+        toggleParentSelect(hostNode ? hostNode.mainMember.gender : 'male'); // Cập nhật label
+        
+        // Lưu gender host vào dataset để dùng trong onchange
+        document.getElementById('child-relation').dataset.hostGender = hostNode ? hostNode.mainMember.gender : 'male';
+
+        document.getElementById('modal-child').classList.add('show');
+    }
+
+    // Cập nhật dropdown Bà khi chọn Ông khác
+    function updateMotherSelect() {
+        const fatherId = document.getElementById('child-father-id').value;
+        const parentSelect = document.getElementById('child-parent-id');
+        const data = getData();
+        const fatherNode = findNode(data, fatherId);
+        
+        const relation = document.getElementById('child-relation').value;
+        
+        // Nếu không chọn ông (chọn "Không rõ")
+        if (!fatherId) {
+            // Cập nhật placeholder text dựa trên loại quan hệ
+            if (relation === 'rieng') {
+                parentSelect.innerHTML = '<option value="">-- Không rõ --</option>';
+            } else if (relation === 'nuoi') {
+                parentSelect.innerHTML = '<option value="">-- Không rõ --</option>';
+            } else {
+                parentSelect.innerHTML = '<option value="">-- Không rõ --</option>';
+            }
+            
+            // Nếu không chọn ông, vẫn có thể chọn bất kỳ bà nào trong toàn bộ gia phả
+            // Lấy tất cả các bà (partners) từ tất cả các node
+            const allNodes = [];
+            function collectAllNodes(nodes) {
+                nodes.forEach(node => {
+                    allNodes.push(node);
+                    if (node.children) {
+                        collectAllNodes(node.children);
+                    }
+                });
+            }
+            collectAllNodes(data);
+            
+            // Lấy tất cả các bà (partners)
+            const allPartners = [];
+            allNodes.forEach(node => {
+                if (node.partners && node.partners.length > 0) {
+                    node.partners.forEach(p => {
+                        if (!allPartners.find(ap => ap.id === p.id)) {
+                            allPartners.push(p);
+                        }
+                    });
+                }
+            });
+            
+            if (allPartners.length > 0) {
+                allPartners.forEach(p => {
+                    const role = (p.type === 'chinh') ? '(Chính)' : '(Lẽ/Thứ)';
+                    parentSelect.innerHTML += `<option value="${p.id}">${p.name} ${role}</option>`;
+                });
+            }
+            
+            // Cập nhật label mặc định
+            const label = document.getElementById('parent-select-label');
+            const fatherLabel = document.getElementById('father-select-label');
+            
+            if (relation === 'ruot') {
+                label.textContent = 'Con của Bà:';
+            } else if (relation === 'rieng') {
+                label.textContent = 'Con riêng của Bà:';
+            } else if (relation === 'nuoi') {
+                label.textContent = 'Được nhận nuôi bởi Bà:';
+            }
+            
+            fatherLabel.textContent = 'Con của Ông:';
+            toggleParentSelect();
+            return;
+        }
+        
+        // Nếu có chọn ông, xử lý như cũ
+        // Cập nhật placeholder text dựa trên loại quan hệ
+        if (relation === 'rieng') {
+            parentSelect.innerHTML = '<option value="">-- Chọn bà/ông có con riêng --</option>';
+        } else if (relation === 'nuoi') {
+            parentSelect.innerHTML = '<option value="">-- Chọn người nhận nuôi --</option>';
+        } else {
+            parentSelect.innerHTML = '<option value="">-- Con Chung / Không rõ --</option>';
+        }
+        
+        if (fatherNode && fatherNode.partners && fatherNode.partners.length > 0) {
+            fatherNode.partners.forEach(p => {
+                const role = (p.type === 'chinh') ? '(Chính)' : '(Lẽ/Thứ)';
+                parentSelect.innerHTML += `<option value="${p.id}">${p.name} ${role}</option>`;
+            });
+        }
+        
+        // Cập nhật label và gender
+        if (fatherNode && fatherNode.mainMember) {
+            const relation = document.getElementById('child-relation').value;
+            const label = document.getElementById('parent-select-label');
+            const hostGender = fatherNode.mainMember.gender;
+            
+            document.getElementById('child-relation').dataset.hostGender = hostGender;
+            
+            // Cập nhật label bà dựa trên loại quan hệ và giới tính
+            if (relation === 'ruot') {
+                label.textContent = hostGender === 'male' ? 'Con của Bà:' : 'Con của Ông:';
+            } else if (relation === 'rieng') {
+                label.textContent = hostGender === 'male' ? 'Con riêng của Bà:' : 'Con riêng của Ông:';
+            } else if (relation === 'nuoi') {
+                label.textContent = hostGender === 'male' ? 'Được nhận nuôi bởi Bà:' : 'Được nhận nuôi bởi Ông:';
+            }
+            
+            // Cập nhật label ông
+            const fatherLabel = document.getElementById('father-select-label');
+            fatherLabel.textContent = hostGender === 'male' ? 'Con của Ông:' : 'Con của Bà:';
+        }
+        
+        // Cập nhật lại label khi thay đổi ông
+        toggleParentSelect();
+    }
+
+    // Cập nhật Label dựa trên loại quan hệ
+    function toggleParentSelect(forceGender) {
+        const relation = document.getElementById('child-relation').value;
+        const container = document.getElementById('parent-select-container');
+        const label = document.getElementById('parent-select-label');
+        
+        // Lấy gender từ ông được chọn hoặc host hiện tại
+        const fatherId = document.getElementById('child-father-id').value;
+        const data = getData();
+        const fatherNode = findNode(data, fatherId);
+        const hostGender = forceGender || (fatherNode ? fatherNode.mainMember.gender : document.getElementById('child-relation').dataset.hostGender) || 'male';
+
+        // Luôn hiện để chọn cha/mẹ nuôi
+        container.style.display = 'block';
+
+        // Cập nhật label bà dựa trên loại quan hệ và giới tính
+        if (relation === 'ruot') {
+            label.textContent = hostGender === 'male' ? 'Con của Bà:' : 'Con của Ông:';
+        } else if (relation === 'rieng') {
+            label.textContent = hostGender === 'male' ? 'Con riêng của Bà:' : 'Con riêng của Ông:';
+        } else if (relation === 'nuoi') {
+            label.textContent = hostGender === 'male' ? 'Được nhận nuôi bởi Bà:' : 'Được nhận nuôi bởi Ông:';
+        }
+    }
+
+    // Hàm helper: Tìm node có partner với id cho trước
+    function findNodeByPartnerId(nodes, partnerId) {
+        for (let node of nodes) {
+            if (node.partners) {
+                const partner = node.partners.find(p => p.id === partnerId);
+                if (partner) return node;
+            }
+            if (node.children) {
+                const found = findNodeByPartnerId(node.children, partnerId);
+                if (found) return found;
+            }
+        }
+        return null;
+    }
+
+    document.getElementById('form-child').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const relation = document.getElementById('child-relation').value;
+        const parentId = document.getElementById('child-parent-id').value;
+        
+        const data = getData();
+        let targetNode = null;
+        
+        // Với con riêng, nếu có chọn bà/ông (parentId), thì tìm node có partner đó
+        if ((relation === 'rieng' || relation === 'ruot' || relation === 'nuoi') && parentId) {
+            targetNode = findNodeByPartnerId(data, parentId);
+        }
+        
+        // Nếu không tìm thấy từ parentId, dùng ông được chọn
+        if (!targetNode) {
+            const fatherId = document.getElementById('child-father-id').value || document.getElementById('child-host-id').value;
+            targetNode = findNode(data, fatherId);
+        }
+        
+        const newChildNode = {
+            id: 'c_' + Date.now(),
+            mainMember: {
+                name: document.getElementById('child-name').value,
+                gender: document.getElementById('child-gender').value,
+                image: document.getElementById('child-image').value,
+                dob: document.getElementById('child-dob').value
+            },
+            relation: relation,
+            parentId: parentId || null, // Lưu ID cha/mẹ dù là ruột hay nuôi
+            partners: [],
+            children: []
+        };
+
+        // Nếu không có node nào, thêm vào node gốc đầu tiên hoặc node được click
+        if (targetNode) {
+            if (!targetNode.children) targetNode.children = [];
+            targetNode.children.push(newChildNode);
+            saveData(data);
+            closeModal('modal-child');
+        } else if (data.length > 0) {
+            // Nếu không tìm thấy, thêm vào node đầu tiên (root)
+            if (!data[0].children) data[0].children = [];
+            data[0].children.push(newChildNode);
+            saveData(data);
+            closeModal('modal-child');
+        } else {
+            alert('Vui lòng chọn ông hoặc tạo gia phả trước!');
+        }
+    });
+
+    // --- CHỈNH SỬA THÀNH VIÊN ---
+    function openEditMemberModal(nodeId) {
+        const data = getData();
+        const node = findNode(data, nodeId);
+        if (!node) return;
+        
+        document.getElementById('edit-member-node-id').value = nodeId;
+        document.getElementById('edit-member-name').value = node.mainMember.name || '';
+        document.getElementById('edit-member-image').value = node.mainMember.image || '';
+        document.getElementById('edit-member-gender').value = node.mainMember.gender || 'male';
+        document.getElementById('edit-member-dob').value = node.mainMember.dob || '';
+        
+        document.getElementById('modal-edit-member').classList.add('show');
+    }
+
+    document.getElementById('form-edit-member').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nodeId = document.getElementById('edit-member-node-id').value;
+        const data = getData();
+        const node = findNode(data, nodeId);
+        
+        if (node && node.mainMember) {
+            node.mainMember.name = document.getElementById('edit-member-name').value;
+            node.mainMember.image = document.getElementById('edit-member-image').value;
+            node.mainMember.gender = document.getElementById('edit-member-gender').value;
+            node.mainMember.dob = document.getElementById('edit-member-dob').value;
+            
+            saveData(data);
+            closeModal('modal-edit-member');
+        }
+    });
+
+    // --- CHỈNH SỬA VỢ/CHỒNG ---
+    function openEditPartnerModal(hostId, partnerId) {
+        const data = getData();
+        const hostNode = findNode(data, hostId);
+        if (!hostNode || !hostNode.partners) return;
+        
+        const partner = hostNode.partners.find(p => p.id === partnerId);
+        if (!partner) return;
+        
+        document.getElementById('edit-partner-host-id').value = hostId;
+        document.getElementById('edit-partner-id').value = partnerId;
+        document.getElementById('edit-partner-name').value = partner.name || '';
+        document.getElementById('edit-partner-image').value = partner.image || '';
+        document.getElementById('edit-partner-type').value = partner.type || 'chinh';
+        document.getElementById('edit-partner-status').value = partner.status || 'married';
+        document.getElementById('edit-partner-dob').value = partner.dob || '';
+        
+        // Cập nhật dropdown vai vế dựa trên giới tính của host
+        const typeSelect = document.getElementById('edit-partner-type');
+        const hostGender = hostNode.mainMember.gender;
+        
+        if (hostGender === 'male') {
+            typeSelect.innerHTML = `
+                <option value="chinh">Vợ Cả (Chính thất)</option>
+                <option value="le">Vợ Lẽ (Thứ thất)</option>
+            `;
+        } else {
+            typeSelect.innerHTML = `
+                <option value="chinh">Chồng Chính (Chính phu)</option>
+                <option value="le">Chồng Thứ/Lẽ (Thứ phu)</option>
+            `;
+        }
+        typeSelect.value = partner.type || 'chinh';
+        
+        document.getElementById('modal-edit-partner').classList.add('show');
+    }
+
+    document.getElementById('form-edit-partner').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const hostId = document.getElementById('edit-partner-host-id').value;
+        const partnerId = document.getElementById('edit-partner-id').value;
+        const data = getData();
+        const hostNode = findNode(data, hostId);
+        
+        if (hostNode && hostNode.partners) {
+            const partner = hostNode.partners.find(p => p.id === partnerId);
+            if (partner) {
+                partner.name = document.getElementById('edit-partner-name').value;
+                partner.image = document.getElementById('edit-partner-image').value;
+                partner.type = document.getElementById('edit-partner-type').value;
+                partner.status = document.getElementById('edit-partner-status').value;
+                partner.dob = document.getElementById('edit-partner-dob').value;
+                
+                saveData(data);
+                closeModal('modal-edit-partner');
+            }
+        }
+    });
+
+    // --- HÀM HỖ TRỢ ---
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('show');
+    }
+
+    function findNode(nodes, id) {
+        for (let node of nodes) {
+            if (node.id === id) return node;
+            if (node.children) {
+                const found = findNode(node.children, id);
+                if (found) return found;
+            }
+        }
+        return null;
+    }
+
+    function deleteNode(id) {
+        if (!confirm('Bạn có chắc chắn muốn xóa thành viên này và toàn bộ con cháu?')) return;
+        let data = getData();
+        
+        if(data.length > 0 && data[0].id === id) {
+             data = [];
+        } else {
+            function removeRecursive(nodes) {
+                return nodes.filter(node => {
+                    if (node.id === id) return false;
+                    if (node.children) {
+                        node.children = removeRecursive(node.children);
+                    }
+                    return true;
+                });
+            }
+            data = removeRecursive(data);
+        }
+        saveData(data);
+    }
+
+    // Khởi chạy
+    renderTree();
+
+</script>
+
+</body>
+</html>
